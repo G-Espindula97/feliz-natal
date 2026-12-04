@@ -16,18 +16,18 @@
   .app { position:fixed; inset:0 0 34px 0; display:flex; }
   .stage { flex:1; position:relative; min-width:0; min-height:0; }
   canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
-  .code { width:40%; max-width:580px; margin:16px 16px 16px 0; display:flex; flex-direction:column;
+  .code { width:32%; max-width:430px; height:min(460px, 62%); align-self:flex-end; margin:16px 16px 16px 0; user-select:none; -webkit-user-select:none; pointer-events:none; display:flex; flex-direction:column;
     background:#0b0f17; border:1px solid #1e2836; border-radius:10px; overflow:hidden;
     box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(126,231,135,.04); min-height:0; }
   .code .tb { display:flex; align-items:center; gap:10px; padding:9px 12px; background:#0f1520;
     border-bottom:1px solid #1e2836; font-size:12px; color:#8b9bb0; flex:none; }
   .dots { display:flex; gap:6px; } .dots i { width:11px; height:11px; border-radius:50%; display:block; }
   .dots i:nth-child(1){background:#ff5f57} .dots i:nth-child(2){background:#febc2e} .dots i:nth-child(3){background:#28c840}
-  .tb .name { flex:1; } .tb .by { color:#ffd84d; }
+  .tb .name { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tb .by { white-space:nowrap; } .tb .by { color:#ffd84d; }
   .tabs { display:flex; font-size:11.5px; background:#0b0f17; border-bottom:1px solid #1e2836; flex:none; }
   .tabs span { padding:6px 14px; color:#5b6b7a; border-right:1px solid #1e2836; }
   .tabs span.on { color:#cfe8d6; background:#111a26; box-shadow:inset 0 -2px 0 #7ee787; }
-  .src { position:relative; flex:1; overflow:auto; font-size:12px; line-height:1.6; padding:8px 0; scrollbar-width:thin; scrollbar-color:#263041 transparent; }
+  .src { position:relative; flex:1; overflow:hidden; font-size:11px !important; font-size:12px; line-height:1.6; padding:8px 0; scrollbar-width:thin; scrollbar-color:#263041 transparent; }
   .src .ln { display:flex; white-space:pre; padding-right:14px; transition:background .3s; }
   .src .ln.cur { background:rgba(126,231,135,.08); box-shadow:inset 2px 0 0 #7ee787; }
   .src .n { width:44px; flex:none; text-align:right; padding-right:14px; color:#3a4757; user-select:none; }
@@ -39,7 +39,7 @@
   .sig b { font-weight:normal; color:#fff6a8; text-shadow:0 0 8px rgba(255,216,77,.6); }
   @media (max-aspect-ratio: 1/1) {
     .app { flex-direction:column; }
-    .code { width:auto; max-width:none; height:30%; margin:0 10px 10px; flex:none; }
+    .code { width:auto; max-width:none; height:24%; margin:0 10px 10px; flex:none; align-self:stretch; }
     .src { font-size:11px; }
   }
   .bar { position:fixed; left:0; right:0; bottom:0; height:34px; display:flex; gap:8px;
@@ -61,7 +61,7 @@
 <div class="app">
   <div class="stage" id="stage"><canvas id="c"></canvas></div>
   <div class="code">
-    <div class="tb"><div class="dots"><i></i><i></i><i></i></div><span class="name">~/natal — feliz_natal.js</span><span class="by">✦ Espindula</span></div>
+    <div class="tb"><div class="dots"><i></i><i></i><i></i></div><span class="name">feliz_natal.js</span><span class="by">✦ Espindula</span></div>
     <div class="tabs"><span class="on">feliz_natal.js</span><span>index.html</span></div>
     <div class="src" id="src"></div>
     <div class="foot"><span id="pos">Ln 1, Col 1</span><span>JavaScript • UTF-8</span></div>
@@ -362,9 +362,6 @@
   srcEl.innerHTML = lines.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span>${hl(l) || ' '}</span></div>`).join('');
   const lnEls = srcEl.children;
   let cur = 0, hold = false, lastLn = 0;
-  srcEl.addEventListener('pointerenter', () => hold = true);
-  srcEl.addEventListener('pointerleave', () => hold = false);
-  srcEl.addEventListener('touchstart', () => { hold = true; clearTimeout(srcEl._t); srcEl._t = setTimeout(() => hold = false, 4000); }, { passive: true });
   function stepCode(now) {
     if (!hold && now - lastLn > 320) {
       lastLn = now;
@@ -372,7 +369,7 @@
       cur = (cur + 1) % lnEls.length;
       const el = lnEls[cur]; el.classList.add('cur');
       posEl.textContent = `Ln ${cur + 1}, Col ${lines[cur].length + 1}`;
-      srcEl.scrollTop = el.offsetTop - srcEl.clientHeight * 0.4;
+      srcEl.scrollTo({ top: el.offsetTop - srcEl.clientHeight * 0.4, behavior: 'smooth' });
     }
     requestAnimationFrame(stepCode);
   }
