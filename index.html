@@ -59,7 +59,7 @@
   .gift.out { opacity:0; pointer-events:none; }
   .gift pre { color:#ff3b3b; font-size:14px; line-height:1.15; text-shadow:0 0 12px rgba(255,59,59,.45); }
   .gift pre b { color:#ffd84d; font-weight:normal; text-shadow:0 0 12px rgba(255,216,77,.6); }
-  .gift .t { margin-top:18px; font-size:18px; color:#f4f7ff; }
+  .gift .t { margin-top:18px; font-size:18px; line-height:1.6; color:#f4f7ff; }
   .gift .t span { color:#ffd84d; }
   .gift .h { margin-top:8px; font-size:12px; color:#7ee787; animation:pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity:.35; } }
@@ -88,7 +88,7 @@
  │       │       │
  │       │       │
  └───────┴───────┘</pre>
-    <div class="t" id="giftT">um presente pra você</div>
+    <div class="t" id="giftT">um presente de <span>Gabriel Espindula</span><br>para você</div>
     <div class="h">▶ toque para abrir 🔊</div>
   </div>
 </div>
@@ -350,8 +350,8 @@
 
   // ---------- tela de abertura: o toque libera o som ----------
   const gift = document.getElementById('gift');
-  if (nome) document.getElementById('giftT').innerHTML = 'um presente pra <span></span>';
-  if (nome) document.querySelector('#giftT span').textContent = nome;
+  if (nome) document.getElementById('giftT').innerHTML = 'um presente de <span>Gabriel Espindula</span><br>para <span id="giftN"></span>';
+  if (nome) document.getElementById('giftN').textContent = nome;
   const openGift = () => {
     if (opened) return;
     opened = true; t0 = performance.now();
