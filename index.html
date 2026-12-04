@@ -13,7 +13,35 @@
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--bg); overflow:hidden; color:var(--fg);
     font-family:ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace; }
-  canvas { display:block; position:fixed; inset:0; width:100vw; height:100vh; }
+  .app { position:fixed; inset:0 0 34px 0; display:flex; }
+  .stage { flex:1; position:relative; min-width:0; min-height:0; }
+  canvas { display:block; position:absolute; inset:0; width:100%; height:100%; }
+  .code { width:40%; max-width:580px; margin:16px 16px 16px 0; display:flex; flex-direction:column;
+    background:#0b0f17; border:1px solid #1e2836; border-radius:10px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(126,231,135,.04); min-height:0; }
+  .code .tb { display:flex; align-items:center; gap:10px; padding:9px 12px; background:#0f1520;
+    border-bottom:1px solid #1e2836; font-size:12px; color:#8b9bb0; flex:none; }
+  .dots { display:flex; gap:6px; } .dots i { width:11px; height:11px; border-radius:50%; display:block; }
+  .dots i:nth-child(1){background:#ff5f57} .dots i:nth-child(2){background:#febc2e} .dots i:nth-child(3){background:#28c840}
+  .tb .name { flex:1; } .tb .by { color:#ffd84d; }
+  .tabs { display:flex; font-size:11.5px; background:#0b0f17; border-bottom:1px solid #1e2836; flex:none; }
+  .tabs span { padding:6px 14px; color:#5b6b7a; border-right:1px solid #1e2836; }
+  .tabs span.on { color:#cfe8d6; background:#111a26; box-shadow:inset 0 -2px 0 #7ee787; }
+  .src { position:relative; flex:1; overflow:auto; font-size:12px; line-height:1.6; padding:8px 0; scrollbar-width:thin; scrollbar-color:#263041 transparent; }
+  .src .ln { display:flex; white-space:pre; padding-right:14px; transition:background .3s; }
+  .src .ln.cur { background:rgba(126,231,135,.08); box-shadow:inset 2px 0 0 #7ee787; }
+  .src .n { width:44px; flex:none; text-align:right; padding-right:14px; color:#3a4757; user-select:none; }
+  .src .ln.cur .n { color:#7ee787; }
+  .k{color:#ff7b72} .s{color:#a5d6ff} .c{color:#5f7a6a;font-style:italic} .m{color:#79c0ff} .f{color:#d2a8ff} .g{color:#ffa657}
+  .code .foot { display:flex; justify-content:space-between; padding:5px 12px; font-size:11px; color:#5b6b7a;
+    border-top:1px solid #1e2836; background:#0f1520; flex:none; }
+  .sig { color:#ffd84d; letter-spacing:.3px; }
+  .sig b { font-weight:normal; color:#fff6a8; text-shadow:0 0 8px rgba(255,216,77,.6); }
+  @media (max-aspect-ratio: 1/1) {
+    .app { flex-direction:column; }
+    .code { width:auto; max-width:none; height:30%; margin:0 10px 10px; flex:none; }
+    .src { font-size:11px; }
+  }
   .bar { position:fixed; left:0; right:0; bottom:0; height:34px; display:flex; gap:8px;
     justify-content:space-between; align-items:center; padding:0 16px; font-size:12px;
     color:var(--dim); background:rgba(5,7,13,.9); border-top:1px solid #1a2230; }
@@ -26,23 +54,35 @@
     border:1px solid var(--ok); color:var(--ok); padding:6px 12px; border-radius:6px; font-size:12px;
     opacity:0; transition:opacity .3s; pointer-events:none; }
   .toast.on { opacity:1; }
-  @media (max-width:520px) { .bar .file { display:none; } }
+  @media (max-width:560px) { .bar .st { display:none; } .bar { padding:0 10px; } button { padding:3px 8px; } .lbl { display:none; } .sig { white-space:nowrap; font-size:11px; } }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<div class="app">
+  <div class="stage" id="stage"><canvas id="c"></canvas></div>
+  <div class="code">
+    <div class="tb"><div class="dots"><i></i><i></i><i></i></div><span class="name">~/natal — feliz_natal.js</span><span class="by">✦ Espindula</span></div>
+    <div class="tabs"><span class="on">feliz_natal.js</span><span>index.html</span></div>
+    <div class="src" id="src"></div>
+    <div class="foot"><span id="pos">Ln 1, Col 1</span><span>JavaScript • UTF-8</span></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="bar">
-  <div class="st"><span class="file">feliz_natal.py • </span><b>● running</b> • <span id="clock">00:00</span></div>
+  <div class="st"><span class="file">feliz_natal.js • </span><b>● running</b> • <span id="clock">00:00</span></div>
+  <div class="sig">Criado por <b>Espindula</b> ✦</div>
   <div class="btns">
-    <button id="music">♪ música</button>
-    <button id="share">✎ personalizar</button>
+    <button id="music">♪<span class="lbl"> música</span></button>
+    <button id="share">✎<span class="lbl"> personalizar</span></button>
     <button id="replay">↻</button>
   </div>
 </div>
 <script>
 (() => {
+  // feliz_natal.js — árvore de Natal 3D em ASCII
+  // Criado por Espindula ✦
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
   const FONT = 'ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace';
   const params = new URLSearchParams(location.search);
   const nome = (params.get('para') || '').trim().slice(0, 28);
@@ -88,17 +128,17 @@
 
   function resize() {
     DPR = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
+    W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * DPR; cv.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    fs = Math.max(7, Math.min(14, Math.floor(Math.min(W / 95, (H - 34) / 62))));
+    fs = Math.max(7, Math.min(14, Math.floor(Math.min(W / 95, H / 62))));
     ctx.font = `${fs}px ${FONT}`;
     cw = ctx.measureText('M').width; ch = Math.round(fs * 1.12);
-    cols = Math.floor(W / cw); rows = Math.floor((H - 34) / ch);
+    cols = Math.floor(W / cw); rows = Math.floor(H / ch);
     const n = cols * rows;
     chars = new Array(n); colors = new Array(n); glow = new Uint8Array(n); zb = new Float32Array(n);
 
-    const treeTop = ch * 1.5, treeBottom = (H - 34) * 0.64;
+    const treeTop = ch * 1.5, treeBottom = H * 0.64;
     const treeH = treeBottom - treeTop;
     S = Math.min(treeH / 1.95, (W * 0.9) / (2 * R * 1.25));
     cx = W / 2;
@@ -109,7 +149,7 @@
 
   function buildText() {
     mask = [];
-    const areaH = (H - 34) - textTop - ch * (nome ? 4 : 3);
+    const areaH = H - textTop - ch * (nome ? 4 : 3);
     if (areaH < ch * 3) return;
     const two = W / H < 1.1;                     // portrait: FELIZ / NATAL
     const lines = two ? ['FELIZ', 'NATAL'] : ['FELIZ NATAL'];
@@ -227,6 +267,7 @@
       const subs = [];
       if (nome) subs.push(`para ${nome} ♥`);
       subs.push(`boas festas e um feliz ${ANO}!`);
+      subs.push('— criado por Espindula —');
       subs.forEach((s, k) => {
         const shown = Math.floor(Math.max(0, tt - 2.2 - k * 0.8) * 28);
         const str = s.slice(0, shown) + (shown < s.length && shown > 0 && Math.sin(t * 10) > 0 ? '█' : '');
@@ -279,8 +320,8 @@
   musicBtn.onclick = () => {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     playing = !playing;
-    if (playing) { ac.resume(); playLoop(); musicBtn.textContent = '■ parar'; }
-    else { clearTimeout(timer); ac.suspend(); musicBtn.textContent = '♪ música'; setTimeout(() => { if (!playing) { ac.close(); ac = null; } }, 50); }
+    if (playing) { ac.resume(); playLoop(); musicBtn.innerHTML = '■<span class="lbl"> parar</span>'; }
+    else { clearTimeout(timer); ac.suspend(); musicBtn.innerHTML = '♪<span class="lbl"> música</span>'; setTimeout(() => { if (!playing) { ac.close(); ac = null; } }, 50); }
   };
 
   // ---------- share / replay ----------
@@ -294,6 +335,48 @@
     setTimeout(() => { location.href = u.toString(); }, 900);
   };
   document.getElementById('replay').onclick = () => { t0 = performance.now(); };
+
+  // ---------- janela de código ----------
+  const srcEl = document.getElementById('src'), posEl = document.getElementById('pos');
+  const KW = /^(const|let|var|function|return|if|else|for|of|in|new|continue|break|try|catch|await|async|while|true|false|null)$/;
+  const GL = /^(Math|ctx|document|window|navigator|location|performance|URL|URLSearchParams)$/;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function hl(line) {
+    const re = /(\/\/.*$)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|(\b\d+\.?\d*\b)|([A-Za-z_$][\w$]*)/g;
+    let out = '', i = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(i, m.index)); i = re.lastIndex;
+      const [t, com, str, num, id] = m;
+      if (com) out += `<span class="c">${esc(com)}</span>`;
+      else if (str) out += `<span class="s">${esc(str)}</span>`;
+      else if (num) out += `<span class="m">${num}</span>`;
+      else if (KW.test(id)) out += `<span class="k">${id}</span>`;
+      else if (GL.test(id)) out += `<span class="g">${id}</span>`;
+      else if (line[re.lastIndex] === '(' ) out += `<span class="f">${id}</span>`;
+      else out += esc(t);
+    }
+    return out + esc(line.slice(i));
+  }
+  const code = document.currentScript ? document.currentScript.textContent : '';
+  const lines = code.replace(/^\n+|\s+$/g, '').split('\n').map(l => l.replace(/^  /, ''));
+  srcEl.innerHTML = lines.map((l, i) => `<div class="ln"><span class="n">${i + 1}</span><span>${hl(l) || ' '}</span></div>`).join('');
+  const lnEls = srcEl.children;
+  let cur = 0, hold = false, lastLn = 0;
+  srcEl.addEventListener('pointerenter', () => hold = true);
+  srcEl.addEventListener('pointerleave', () => hold = false);
+  srcEl.addEventListener('touchstart', () => { hold = true; clearTimeout(srcEl._t); srcEl._t = setTimeout(() => hold = false, 4000); }, { passive: true });
+  function stepCode(now) {
+    if (!hold && now - lastLn > 320) {
+      lastLn = now;
+      lnEls[cur] && lnEls[cur].classList.remove('cur');
+      cur = (cur + 1) % lnEls.length;
+      const el = lnEls[cur]; el.classList.add('cur');
+      posEl.textContent = `Ln ${cur + 1}, Col ${lines[cur].length + 1}`;
+      srcEl.scrollTop = el.offsetTop - srcEl.clientHeight * 0.4;
+    }
+    requestAnimationFrame(stepCode);
+  }
+  requestAnimationFrame(stepCode);
 
   addEventListener('resize', resize);
   resize();
