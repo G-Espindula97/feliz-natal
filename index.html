@@ -61,7 +61,7 @@
 <div class="app">
   <div class="stage" id="stage"><canvas id="c"></canvas></div>
   <div class="code">
-    <div class="tb"><div class="dots"><i></i><i></i><i></i></div><span class="name">feliz_natal.js</span><span class="by">✦ Espindula</span></div>
+    <div class="tb"><div class="dots"><i></i><i></i><i></i></div><span class="name">feliz_natal.js</span></div>
     <div class="tabs"><span class="on">feliz_natal.js</span><span>index.html</span></div>
     <div class="src" id="src"></div>
     <div class="foot"><span id="pos">Ln 1, Col 1</span><span>JavaScript • UTF-8</span></div>
@@ -80,7 +80,6 @@
 <script>
 (() => {
   // feliz_natal.js — árvore de Natal 3D em ASCII
-  // Criado por Espindula ✦
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const stage = document.getElementById('stage');
   const FONT = 'ui-monospace,"Cascadia Code",Consolas,"Courier New",monospace';
@@ -267,7 +266,6 @@
       const subs = [];
       if (nome) subs.push(`para ${nome} ♥`);
       subs.push(`boas festas e um feliz ${ANO}!`);
-      subs.push('— criado por Espindula —');
       subs.forEach((s, k) => {
         const shown = Math.floor(Math.max(0, tt - 2.2 - k * 0.8) * 28);
         const str = s.slice(0, shown) + (shown < s.length && shown > 0 && Math.sin(t * 10) > 0 ? '█' : '');
