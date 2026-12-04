@@ -18,12 +18,13 @@ Ou abra o site, toque em **✎** e digite o nome: o link já fica copiado.
 
 ## O que tem
 
+- 🎁 Tela de presente: ao tocar para abrir, a animação começa junto com a música
 - 🌲 Árvore 3D feita de partículas, projetada em uma grade de caracteres ASCII
 - ✨ Pisca-pisca, bolinhas, guirlanda dourada e estrela no topo
 - ❄️ Neve e estrelas ao fundo
 - 🔤 "FELIZ NATAL" gerado em ASCII a partir de um texto desenhado em canvas
 - 💻 Janela de código mostrando o próprio código-fonte do site
-- 🎵 Jingle Bells (domínio público) tocado com Web Audio, sem arquivo de áudio
+- 🎵 Jingle Bells (domínio público) tocado com Web Audio, sem arquivo de áudio; começa ao abrir o presente e pode ser pausada
 
 ## Código-fonte
 
