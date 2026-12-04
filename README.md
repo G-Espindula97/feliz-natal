@@ -2,7 +2,7 @@
 
 Uma árvore de Natal em 3D desenhada só com caracteres de texto, girando no navegador, com pisca-pisca, neve e uma mensagem de **FELIZ NATAL**.
 
-### 👉 [Abrir o site](https://g-espindula97.github.io/feliz-natal/)
+### 👉 [Abrir o site](https://g-espindula97.github.io/feliz-natal/?v=presente)
 
 ---
 
